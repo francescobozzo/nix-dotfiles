@@ -54,6 +54,16 @@
       modelPath = "/var/llms/huggingface/hub/models--LiquidAI--LFM3-1.7B-GGUF/snapshots/b3f2ae5d73cd3c91bf40e8ba752c648aa05dffdf/LFM3-1.7B-Q8_0.gguf";
     }
     {
+      name = "gufo-lfm3-1.7b-npu";
+      provider = "gufo";
+      contextWindow = 262144;
+      reasoningEffort = [
+        "high"
+      ];
+      modelPath = "/var/llms/huggingface/hub/models--LiquidAI--LFM3-1.7B-GGUF/snapshots/b3f2ae5d73cd3c91bf40e8ba752c648aa05dffdf/LFM3-1.7B-Q8_0.gguf";
+      extraArgs = "--npu";
+    }
+    {
       name = "gufo-lfm3-vl-2b";
       provider = "gufo";
       contextWindow = 128000;
@@ -115,7 +125,7 @@
       ];
       modelPath = "/var/llms/huggingface/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Inkling-2-Mini-UD-Q4_K_XL.gguf";
       extraArgs =
-        "--speculative dspark --dspark-model /var/llms/huggingface/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/dspark-Inkling-2-Mini-Q8_0.gguf"
+        "--speculative dflash2 --dflash-model /var/llms/huggingface/inkling2-dflash2/Inkling-2-Mini-DFlash2-Q4_K_M.gguf"
         + " --mmproj /var/llms/huggingface/hub/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/mmproj-BF16.gguf"
         + " --sessions 2 -v";
       supportImages = true;
