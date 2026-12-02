@@ -40,17 +40,21 @@
               "mymemory translated".disabled = true;
 
               # general > web
-              "bing".disabled = true;
+              # Prefer Bing's broad index and supplement it with Mwmbl.
+              "bing" = {
+                disabled = false;
+                weight = 2;
+              };
               "brave".disabled = true;
-              "duckduckgo".disabled = false;
-              "google".disabled = false;
+              "duckduckgo".disabled = true;
+              "google".disabled = true;
               "karmasearch".disabled = true;
               "karmasearch videos".disabled = true;
               "mojeek".disabled = true;
               "presearch".disabled = true;
               "presearch videos".disabled = true;
               "qwant".disabled = true;
-              "startpage".disabled = false;
+              "startpage".disabled = true;
               "wiby".disabled = true;
               "yahoo".disabled = true;
               "seznam".disabled = true;
@@ -73,7 +77,7 @@
               "encyclosearch".disabled = true;
               "fynd".disabled = true;
               "gmx".disabled = true;
-              "mwmbl".disabled = true;
+              "mwmbl".disabled = false;
               "searchmysite".disabled = true;
               "tineye".disabled = true;
               "wikidata".disabled = false;
