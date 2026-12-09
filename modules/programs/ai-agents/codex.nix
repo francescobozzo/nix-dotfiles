@@ -7,7 +7,7 @@
     in
     {
       programs.codex = {
-        enable = true;
+        enable = false;
         package = llm-agents.codex;
       };
       fb.herdr.integrations = [ "codex" ];
