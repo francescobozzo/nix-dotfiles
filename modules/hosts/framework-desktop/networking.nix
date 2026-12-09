@@ -56,6 +56,10 @@
         };
       };
 
+      # neos is Wi-Fi only: restarting NetworkManager during switch-to-configuration
+      # drops the deploy SSH session and triggers a rollback. Pick up NM changes on reboot.
+      systemd.services.NetworkManager.restartIfChanged = false;
+
       services.tailscale.enable = true;
 
       services.openssh.enable = true;

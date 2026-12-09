@@ -16,7 +16,7 @@
     nix = {
       enable = true;
       settings = {
-        experimental-features = "nix-command flakes";
+        experimental-features = [ "nix-command" "flakes" ];
         # Don't hang on a slow/stalled binary cache: give up quickly and build locally.
         connect-timeout = 5;
         stalled-download-timeout = 30;
@@ -24,7 +24,7 @@
         substituters = [
           "https://nix-community.cachix.org"
           "https://cache.nixos.org/"
-          "https://cache.numtide.com"
+          "https://cache.numtide.com?priority=50" # after cache.nixos.org (40) and nix-community (41)
         ];
         trusted-public-keys = [
           "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="

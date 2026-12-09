@@ -43,6 +43,9 @@
       services.llama-swap = {
         enable = true;
         port = 11435;
+        # Build-time `llama-swap -validate` fails on ${env.OPENROUTER_KEY}, which is
+        # only provided at runtime via the sops EnvironmentFile.
+        validateConfigFile = false;
         package = pkgs.unstable.llama-swap;
         settings = {
           healthCheckTimeout = 3600; # increase health check timeout to 1 hour to accommodate large model downloads
@@ -123,8 +126,9 @@
 
       systemd.services.llama-swap = {
         environment = {
-          XDG_CACHE_HOME = "/var/cache/llama.cpp";
           HF_HOME = config.environment.sessionVariables.HF_HOME;
+          # Upstream derives LLAMA_CACHE from CacheDirectory; keep models in the shared HF hub.
+          LLAMA_CACHE = lib.mkForce "${config.environment.sessionVariables.HF_HOME}/hub";
 
           # fastflowlm with npu support
           FLM_MODEL_PATH = config.environment.sessionVariables.FLM_MODEL_PATH;
@@ -134,7 +138,7 @@
           LD_LIBRARY_PATH = "${config.environment.sessionVariables.XILINX_XRT or ""}/lib";
         };
         serviceConfig = {
-          CacheDirectory = "llama.cpp";
+          CacheDirectory = lib.mkForce "llama.cpp"; # upstream defaults to "llama-swap"; XDG_CACHE_HOME follows it
           DynamicUser = lib.mkForce false;
           User = "llama-swap";
           Group = llmGroup;

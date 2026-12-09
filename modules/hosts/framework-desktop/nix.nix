@@ -14,6 +14,19 @@
         unstable = import inputs.nixpkgs-unstable {
           system = final.stdenv.hostPlatform.system;
           config = final.config;
+          overlays = [
+            # torch is only a test input of these (pulled in by immich-ml); with
+            # rocmSupport it means building ROCm torch + aotriton from source.
+            (_: prev: {
+              pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+                (_: pyPrev: {
+                  onnx-ir = pyPrev.onnx-ir.overridePythonAttrs { doCheck = false; };
+                  onnxscript = pyPrev.onnxscript.overridePythonAttrs { doCheck = false; };
+                  safetensors = pyPrev.safetensors.overridePythonAttrs { doCheck = false; };
+                })
+              ];
+            })
+          ];
         };
         rocmPackages = unstable.rocmPackages;
       })
@@ -25,7 +38,7 @@
     nix = {
       enable = true;
       settings = {
-        experimental-features = "nix-command flakes";
+        experimental-features = [ "nix-command" "flakes" ];
         # Don't hang on a slow/stalled binary cache: give up quickly and build locally.
         connect-timeout = 5;
         stalled-download-timeout = 30;
@@ -33,7 +46,7 @@
         substituters = [
           "https://nix-community.cachix.org"
           "https://cache.nixos.org/"
-          "https://cache.numtide.com"
+          "https://cache.numtide.com?priority=50" # after cache.nixos.org (40) and nix-community (41)
           "https://nix-amd-ai.cachix.org"
           "https://gufo.cachix.org"
           "https://herdr.cachix.org"

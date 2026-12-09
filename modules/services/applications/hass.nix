@@ -11,7 +11,13 @@
       hassGroup = config.users.users.hass.group;
       hassDir = config.services.home-assistant.configDir;
       tempResources =
-        map (input: "${input.type} ${hassDir}/${input.path} 0644 ${hassUser} ${hassGroup}")
+        # Directories need +x to be traversable; 0700 matches what HA creates itself (UMask=0077).
+        map (
+          input:
+          "${input.type} ${hassDir}/${input.path} ${
+            if input.type == "d" then "0700" else "0644"
+          } ${hassUser} ${hassGroup}"
+        )
           [
             {
               type = "f";
@@ -31,7 +37,6 @@
       services.home-assistant = {
         enable = true;
         configDir = "/var/lib/hass";
-        openFirewall = true;
         configWritable = false;
         extraComponents = [
           # search for https://www.home-assistant.io/integrations/[component]
@@ -103,15 +108,6 @@
             currency = "EUR";
           };
 
-          http = {
-            server_port = 8123;
-            server_host = [ "::1" ];
-            ip_ban_enabled = true;
-            login_attempts_threshold = 5;
-            use_x_forwarded_for = true;
-            trusted_proxies = [ "::1" ];
-          };
-
           prometheus.namespace = "hass";
 
           network = { };
@@ -143,7 +139,7 @@
       fb.services = [
         {
           name = "hass";
-          port = config.services.home-assistant.config.http.server_port;
+          port = 8123; # HTTP settings live in the HA UI (Settings → System → Network) since 2026.8
           category = "misc";
           icon = "di:home-assistant";
           auth = lib.mkIf config.fb.authelia.enable {

@@ -15,20 +15,6 @@
     }
 
     {
-      name = "gufo-ds4-0731";
-      provider = "gufo";
-      contextWindow = 262144;
-      reasoningEffort = [
-        "high"
-        "max"
-      ];
-      modelPath = "/var/llms/huggingface/hub/models--antirez--deepseek-v4-gguf/snapshots/1cd7b564460821938add0475a60b942c409295e0/DeepSeek-V4-Flash-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-chat-v2-imatrix-0731.gguf";
-      extraArgs =
-        "--speculative dspark --dspark-model /var/llms/huggingface/hub/models--antirez--deepseek-v4-gguf/snapshots/e7f04037032990db0346398d249baf9fb9df1ccc/DeepSeek-V4-Flash-DSpark-support-0731.gguf"
-        + " --sessions 2 -v";
-      supportImages = false;
-    }
-    {
       name = "gufo-ds4.1-flash";
       provider = "gufo";
       contextWindow = 262144;

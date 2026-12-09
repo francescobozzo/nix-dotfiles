@@ -14,10 +14,11 @@
       programs.opencode = {
         enable = true;
         package = llm-agents.opencode;
-        tui = {
-          theme = "catppuccin-macchiato";
-          plugin = [ "./herdr-tui-session.js" ];
-        };
+        # OpenCode 2: cli.json replaces tui.json. Keep it writable so herdr can
+        # register its plugin there; declarative CLI settings are layered in via
+        # OPENCODE_CLI_CONFIG_CONTENT.
+        mutableSettings = true;
+        cli.theme.name = "catppuccin-macchiato";
         settings = {
           provider = {
             llama = {

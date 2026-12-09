@@ -9,11 +9,17 @@
   };
 
   flake.deploy.nodes.neos = {
-    hostname = "neos";
+    # Connect by IP: the deployer's DNS is pihole on this host, which restarts during
+    # activation and would make the magic-rollback confirmation fail to resolve "neos".
+    hostname = "192.168.1.89";
     sshUser = "root";
     sudo = "doas -u";
-    sshOpts = [ ];
+    sshOpts = [
+      "-o"
+      "HostKeyAlias=neos" # reuse the known_hosts entry for "neos"
+    ];
     magicRollback = true;
+    confirmTimeout = 90; # leave time for pihole/traefik to come back before rolling back
     autoRollback = true;
     fastConnection = false;
     remoteBuild = true;
@@ -24,7 +30,7 @@
   };
 
   # This is highly advised, and will prevent many possible mistakes
-  flake.checks = builtins.mapAttrs (
-    system: deployLib: deployLib.deployChecks self.deploy
-  ) inputs.deploy-rs.lib;
+  # Only for the deployed node's system: the checks realise the whole neos closure,
+  # which can't be built on aarch64-darwin (e.g. local-only writeText files).
+  flake.checks.x86_64-linux = inputs.deploy-rs.lib.x86_64-linux.deployChecks self.deploy;
 }

@@ -59,7 +59,7 @@
           '';
         });
         enableZshIntegration = true;
-        fileWidgetOptions = [ "--preview 'fzf-preview.sh {}'" ];
+        fileWidget.options = [ "--preview 'fzf-preview.sh {}'" ];
       };
 
       programs.eza = {
