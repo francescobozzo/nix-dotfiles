@@ -17,7 +17,6 @@
       gufoModels = lib.filter (m: m.provider == "gufo") self.llms;
       gufo = inputs.gufo.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
         extensions = [
-          # inputs.ds41-gufo-extension
           inputs.lfm3-gufo-extension
         ];
       };

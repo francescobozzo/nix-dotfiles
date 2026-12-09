@@ -26,6 +26,10 @@
       enable = true;
       settings = {
         experimental-features = "nix-command flakes";
+        # Don't hang on a slow/stalled binary cache: give up quickly and build locally.
+        connect-timeout = 5;
+        stalled-download-timeout = 30;
+        fallback = true;
         substituters = [
           "https://nix-community.cachix.org"
           "https://cache.nixos.org/"
