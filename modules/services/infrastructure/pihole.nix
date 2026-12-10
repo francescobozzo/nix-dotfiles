@@ -5,6 +5,8 @@
       services.pihole-web = {
         enable = true;
         ports = [ 168 ];
+        # Pi-hole FTL >= 6.9 answers 403 to UI requests whose Host header isn't webserver.domain.
+        hostName = "pihole.fbozzo.dpdns.org";
       };
 
       services.pihole-ftl = {
@@ -55,6 +57,9 @@
               # https://github.com/tailscale/tailscale/issues/15352
               "192.168.1.89 fbozzo.dpdns.org"
               "100.76.213.79 fbozzo.dpdns.org"
+              # Hosts with a static IP (outside the DHCP range) aren't registered by DHCP
+              "192.168.1.90 atlas.lan"
+              "192.168.1.90 atlas"
             ]
             ++ (builtins.concatLists (
               map (service: [

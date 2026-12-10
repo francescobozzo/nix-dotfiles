@@ -39,6 +39,8 @@
       enable = true;
       settings = {
         experimental-features = [ "nix-command" "flakes" ];
+        # Trusted users can set substituters/keys and import unsigned paths: effectively root.
+        trusted-users = [ "fbozzo" ]; # root is included by default
         # Don't hang on a slow/stalled binary cache: give up quickly and build locally.
         connect-timeout = 5;
         stalled-download-timeout = 30;

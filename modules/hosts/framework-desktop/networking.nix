@@ -1,21 +1,20 @@
 {
   flake.modules.nixos.fd =
-    { config, ... }:
+    { config, lib, ... }:
     let
-      localIp = "192.168.1.89";
-      modemIp = "192.168.1.254";
+      inherit (config.fb.host) ip gateway nameservers wifiInterface;
     in
     {
       networking = {
         hostName = "neos";
         useDHCP = false;
-        defaultGateway = modemIp;
-        nameservers = [ localIp ];
+        defaultGateway = gateway;
+        inherit nameservers;
 
-        interfaces.wlp192s0 = {
+        interfaces.${wifiInterface} = {
           ipv4.addresses = [
             {
-              address = localIp;
+              address = ip;
               prefixLength = 24;
             }
           ];
@@ -41,9 +40,9 @@
               };
 
               ipv4 = {
-                address1 = "${localIp}/24";
-                dns = localIp;
-                gateway = modemIp;
+                address1 = "${ip}/24";
+                dns = lib.concatStringsSep ";" nameservers;
+                inherit gateway;
                 method = "manual";
               };
 
