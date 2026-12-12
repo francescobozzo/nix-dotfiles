@@ -40,5 +40,6 @@
 
       time.timeZone = "Europe/Rome";
       fb.authelia.enable = true;
+      fb.pihole.primary = true; # DHCP and web UI; atlas runs a DNS-only Pi-hole
     };
 }

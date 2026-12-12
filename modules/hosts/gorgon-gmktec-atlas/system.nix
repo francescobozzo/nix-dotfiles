@@ -5,7 +5,10 @@
     {
       # Services declared here in fb.services are published by neos's traefik
       # (as <subdomain>.fbozzo.dpdns.org) and reached over the tailnet.
-      imports = [ self.modules.nixos.fb-services ];
+      imports = [
+        self.modules.nixos.fb-services
+        self.modules.nixos.pihole # DNS only: fallback for neos's
+      ];
 
       programs.zsh.enable = true;
       programs.ssh.startAgent = true;
