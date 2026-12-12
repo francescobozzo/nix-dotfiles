@@ -85,6 +85,35 @@
           fi
         '';
 
+        # https://www.authelia.com/overview/security/measures/#more-protections-measures-with-fail2ban
+        # Reads the journal (NixOS fail2ban defaults to backend = systemd). Patterns accept both
+        # the JSON log format Authelia uses under systemd and logfmt text. remote_ip is the
+        # real client: Traefik replaces untrusted X-Forwarded-For with the connecting peer.
+        services.fail2ban.jails.authelia = lib.mkIf config.services.fail2ban.enable {
+          filter.Definition = {
+            failregex = lib.concatStringsSep "\n  " [
+              ''^.*Unsuccessful (1FA|TOTP|Duo|U2F|WebAuthn) authentication attempt by user .*remote_ip"?(:|=)"?<HOST>"?.*$''
+              ''^.*user not found.*path"?(:|=)"?/api/reset-password/identity/start.*remote_ip"?(:|=)"?<HOST>"?.*$''
+              ''^.*Sending an email to user.*path"?(:|=)"?/api/[^ "]*/start.*remote_ip"?(:|=)"?<HOST>"?.*$''
+            ];
+            ignoreregex = lib.concatStringsSep "\n  " [
+              ''^.*level"?(:|=)"?info.*''
+              ''^.*level"?(:|=)"?warning.*''
+            ];
+          };
+          settings = {
+            journalmatch = "_SYSTEMD_UNIT=authelia-main.service";
+            banaction = "%(banaction_allports)s";
+            maxretry = 3;
+            findtime = "1d";
+          };
+        };
+
+        # The fail2ban module's restart triggers miss filter.d files: reload on filter changes.
+        systemd.services.fail2ban.reloadTriggers = lib.mkIf config.services.fail2ban.enable [
+          config.environment.etc."fail2ban/filter.d/authelia.conf".source
+        ];
+
         fb.services = [
           {
             name = "authelia";
