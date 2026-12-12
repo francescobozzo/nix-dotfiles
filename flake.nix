@@ -36,7 +36,6 @@
     mac-app-util.url = "github:hraban/mac-app-util"; # Show MacOS applications in spotlight
     llm-agents.url = "github:numtide/llm-agents.nix";
     hermes-agent.url = "github:NousResearch/hermes-agent";
-    nix-amd-ai.url = "github:noamsto/nix-amd-ai";
 
     herdr.url = "github:herdrdev/herdr";
     herdr.inputs.nixpkgs.follows = "nixpkgs-unstable";

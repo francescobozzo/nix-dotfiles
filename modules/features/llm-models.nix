@@ -230,12 +230,5 @@
     #   extraArgs = "--spec-type draft-mtp --spec-draft-n-max 3 --spec-draft-p-min 0.75 --temp 0.6 --top-p 0.95 --top-k 20 --min-p 0.00 --presence-penalty 0.0 --repeat-penalty 1.0 -ngl all --load-mode none -fa 1 --no-ui --kv-unified --ubatch-size 2048 --batch-size 4096 --chat-template-kwargs '{\"preserve_thinking\": true}'";
     #   supportImages = true;
     # }
-    # {
-    #   name = "qwen3.5:2b";
-    #   provider = "flm";
-    #   contextWindow = 262144;
-    #   extraArgs = "--pmode turbo";
-    #   supportImages = true;
-    # }
   ];
 }

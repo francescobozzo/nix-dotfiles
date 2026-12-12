@@ -49,7 +49,6 @@
           "https://nix-community.cachix.org"
           "https://cache.nixos.org/"
           "https://cache.numtide.com?priority=50" # after cache.nixos.org (40) and nix-community (41)
-          "https://nix-amd-ai.cachix.org"
           "https://gufo.cachix.org"
           "https://herdr.cachix.org"
         ];
@@ -57,7 +56,6 @@
           "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
           "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
           "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
-          "nix-amd-ai.cachix.org-1:F4OU4vw/lV2oiG6SBHZ+nqjl4EFJuqI4X9A7pvaBmhQ="
           "gufo.cachix.org-1:rfZe3n4lHINgyoACKzs5EthIZmBNvEyCCtufUpth0PE="
           "herdr.cachix.org-1:3nH7IStRsS0ASfdonA0DCRR2ZrSCeWitZ7Kwew0cR4I="
         ];

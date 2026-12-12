@@ -13,7 +13,6 @@
       llmGroup = "llm";
       llmPath = "/var/llms";
       llamaModels = lib.filter (m: m.provider == "llama-server") self.llms;
-      flmModels = lib.filter (m: m.provider == "flm") self.llms;
       gufoModels = lib.filter (m: m.provider == "gufo") self.llms;
       gufo = inputs.gufo.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
         extensions = [
@@ -77,16 +76,6 @@
               builtins.map (m: {
                 name = m.name;
                 value = {
-                  cmd = "${pkgs.fastflowlm}/bin/flm serve --port \${PORT} -c ${toString m.contextWindow} ${m.extraArgs}";
-                  aliases = [ m.name ];
-                  checkEndpoint = "/v1/models";
-                };
-              }) flmModels
-            )
-            // lib.listToAttrs (
-              builtins.map (m: {
-                name = m.name;
-                value = {
                   cmd = mkGufoCmd m;
                   aliases = [ m.name ];
                   checkEndpoint = "/v1/models";
@@ -113,10 +102,24 @@
       ];
 
       users.groups.${llmGroup} = { };
-      users.users.fbozzo.extraGroups = [ llmGroup ]; # required for llama-bench
+      users.users.fbozzo.extraGroups = [
+        llmGroup # required for llama-bench
+        "video"
+        "render"
+      ];
+
+      # Unlimited memlock for NPU buffers when running gufo interactively
+      # (the llama-swap service sets LimitMEMLOCK itself).
+      security.pam.loginLimits = [
+        {
+          domain = "@render";
+          type = "-";
+          item = "memlock";
+          value = "unlimited";
+        }
+      ];
 
       environment.sessionVariables.HF_HOME = "${llmPath}/huggingface";
-      environment.sessionVariables.FLM_MODEL_PATH = "${llmPath}/flm";
 
       systemd.tmpfiles.rules = [
         "d ${llmPath} 2770 ${config.users.users.fbozzo.name} ${llmGroup} - -"
@@ -129,13 +132,6 @@
           HF_HOME = config.environment.sessionVariables.HF_HOME;
           # Upstream derives LLAMA_CACHE from CacheDirectory; keep models in the shared HF hub.
           LLAMA_CACHE = lib.mkForce "${config.environment.sessionVariables.HF_HOME}/hub";
-
-          # fastflowlm with npu support
-          FLM_MODEL_PATH = config.environment.sessionVariables.FLM_MODEL_PATH;
-          XILINX_XRT = config.environment.sessionVariables.XILINX_XRT or "";
-          XRT_PATH = config.environment.sessionVariables.XRT_PATH or "";
-          FLM_DISABLE_UPDATE_CHECK = "1";
-          LD_LIBRARY_PATH = "${config.environment.sessionVariables.XILINX_XRT or ""}/lib";
         };
         serviceConfig = {
           CacheDirectory = lib.mkForce "llama.cpp"; # upstream defaults to "llama-swap"; XDG_CACHE_HOME follows it
@@ -143,7 +139,7 @@
           User = "llama-swap";
           Group = llmGroup;
           BindPaths = [ llmPath ];
-          LimitMEMLOCK = "infinity"; # fastflowlm with npu support
+          LimitMEMLOCK = "infinity"; # NPU buffer allocation (gufo --npu)
           EnvironmentFile = [ config.sops.secrets."llama-swap-env".path ];
         };
       };

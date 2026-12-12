@@ -9,8 +9,6 @@
             provider = lib.mkOption {
               type = lib.types.enum [
                 "llama-server"
-
-                "flm"
                 "gufo"
                 "openrouter"
               ];
