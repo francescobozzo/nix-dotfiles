@@ -10,26 +10,9 @@
 - [SecureBoot on NixOS](https://github.com/nix-community/lanzaboote)
 - [A not-featureful SSH server listening on your tailnet, for your initrd](https://github.com/boinkor-net/hoopsnake/tree/main)
 
-## AI
-
-- Backend
-  - [Improving server inference/TTFT via prompt/input streaming](https://github.com/ggml-org/llama.cpp/discussions/11348)
-- Agents:
-  - [Build a voice agent with LangChain](https://www.youtube.com/watch?v=kDPzdyX76cg)
-- RAG:
-  - [Qdrant Essentials](https://www.youtube.com/watch?v=QnRjMolv8Qk&list=PL9IXkWSmb36_ykIQC30xk6aNKF8dlVkAy)
-  - https://github.com/getzep/graphiti
-  - [mem0](https://docs.mem0.ai/open-source/overview)
-  - [Scaling PDF Retrieval with Qdrant](https://qdrant.tech/documentation/advanced-tutorials/pdf-retrieval-at-scale/)
-  - https://github.com/HKUDS/RAG-Anything
-  - https://github.com/chonkie-inc/memchunk
-- UI
-  - https://json-render.dev/
-
 ## Self-hosting
 
 - https://selfh.st/
-- https://romanzipp.com/blog/why-a-homelab-why-self-host
 - [Control any computer remotely](https://jetkvm.com/)
 
 ## Services
@@ -41,9 +24,8 @@
 - https://github.com/mattermost/mattermost
 - https://mynixos.com/nixpkgs/options/services.ocis
 - https://garagehq.deuxfleurs.fr/
-- https://www.coverlettermaker.co/
 - https://changedetection.io/
-- https://app.affine.pro/
+- https://github.com/outline/outline
 - https://github.com/CodeWithCJ/SparkyFitness
 
 ## Monitoring
