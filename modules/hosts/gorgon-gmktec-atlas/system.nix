@@ -1,7 +1,12 @@
+{ self, ... }:
 {
   flake.modules.nixos.atlas =
     { pkgs, lib, ... }:
     {
+      # Services declared here in fb.services are published by neos's traefik
+      # (as <subdomain>.fbozzo.dpdns.org) and reached over the tailnet.
+      imports = [ self.modules.nixos.fb-services ];
+
       programs.zsh.enable = true;
       programs.ssh.startAgent = true;
 

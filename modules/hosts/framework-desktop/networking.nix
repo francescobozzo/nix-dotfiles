@@ -2,11 +2,17 @@
   flake.modules.nixos.fd =
     { config, lib, ... }:
     let
-      inherit (config.fb.host) ip gateway nameservers wifiInterface;
+      inherit (config.fb.host)
+        hostName
+        ip
+        gateway
+        nameservers
+        wifiInterface
+        ;
     in
     {
       networking = {
-        hostName = "neos";
+        inherit hostName;
         useDHCP = false;
         defaultGateway = gateway;
         inherit nameservers;

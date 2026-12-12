@@ -1,6 +1,8 @@
 { inputs, self, ... }:
 {
-  flake.modules.nixos.ai =
+  # llama-swap with the local (llama-server, gufo) models of this host, as given by
+  # each model's `host`. Imported by every llama-swap host (neos through `ai`, atlas).
+  flake.modules.nixos.llama-swap =
     {
       config,
       pkgs,
@@ -12,8 +14,9 @@
       llama-server = lib.getExe' fbLlamaCpp "llama-server";
       llmGroup = "llm";
       llmPath = "/var/llms";
-      llamaModels = lib.filter (m: m.provider == "llama-server") self.llms;
-      gufoModels = lib.filter (m: m.provider == "gufo") self.llms;
+      localModels = lib.filter (m: m.host == config.fb.host.hostName) self.llms;
+      llamaModels = lib.filter (m: m.provider == "llama-server") localModels;
+      gufoModels = lib.filter (m: m.provider == "gufo") localModels;
       gufo = inputs.gufo.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
         extensions = [
           inputs.lfm3-gufo-extension
@@ -42,25 +45,10 @@
       services.llama-swap = {
         enable = true;
         port = 11435;
-        # Build-time `llama-swap -validate` fails on ${env.OPENROUTER_KEY}, which is
-        # only provided at runtime via the sops EnvironmentFile.
-        validateConfigFile = false;
         package = pkgs.unstable.llama-swap;
         settings = {
           healthCheckTimeout = 3600; # increase health check timeout to 1 hour to accommodate large model downloads
           sendLoadingState = true;
-
-          peers.openrouter = {
-            proxy = "https://openrouter.ai/api";
-            apiKey = "\${env.OPENROUTER_KEY}";
-            models = map (m: m.name) (lib.filter (m: m.provider == "openrouter") self.llms);
-
-            # https://openrouter.ai/docs/guides/features/zdr
-            # filters.setParams.provider = {
-            #   data_collection = "deny";
-            #   zdr = true;
-            # };
-          };
 
           models =
             lib.listToAttrs (
@@ -88,19 +76,6 @@
         };
       };
 
-      fb.services = [
-        {
-          name = "llama";
-          port = config.services.llama-swap.port;
-          gatusHealthcheckEndpoint = "/health";
-          category = "ai";
-          icon = "mdi:swap-horizontal";
-          extraGatusConditions = [
-            "[BODY] == OK"
-          ];
-        }
-      ];
-
       users.groups.${llmGroup} = { };
       users.users.fbozzo.extraGroups = [
         llmGroup # required for llama-bench
@@ -123,6 +98,7 @@
 
       systemd.tmpfiles.rules = [
         "d ${llmPath} 2770 ${config.users.users.fbozzo.name} ${llmGroup} - -"
+        "d ${llmPath}/huggingface 2770 ${config.users.users.fbozzo.name} ${llmGroup} - -"
         "a+ ${llmPath} - - - - default:group:${llmGroup}:rwx"
         "a+ ${llmPath} - - - - default:group::rwx"
       ];
@@ -140,7 +116,6 @@
           Group = llmGroup;
           BindPaths = [ llmPath ];
           LimitMEMLOCK = "infinity"; # NPU buffer allocation (gufo --npu)
-          EnvironmentFile = [ config.sops.secrets."llama-swap-env".path ];
         };
       };
       users.users.llama-swap = {
@@ -153,14 +128,81 @@
         ];
       };
 
-      sops.secrets."llama-swap-env" = {
-        restartUnits = [ "llama-swap.service" ];
-      };
-
       environment.systemPackages = [
         fbLlamaCpp
         gufo
         pkgs.unstable.python314Packages.huggingface-hub
+      ];
+    };
+
+  # neos only: the public entry point. Adds OpenRouter and the other llama-swap
+  # hosts as peers, so every model in the registry is reachable from here.
+  flake.modules.nixos.ai =
+    {
+      config,
+      lib,
+      ...
+    }:
+    let
+      # Every other NixOS host running llama-swap, keyed by fb.host.hostName.
+      llamaSwapHosts = lib.mapAttrs' (_: c: lib.nameValuePair c.config.fb.host.hostName c.config) (
+        lib.filterAttrs (_: c: c.config.services.llama-swap.enable) self.nixosConfigurations
+      );
+      remoteHosts = lib.filterAttrs (h: _: h != config.fb.host.hostName) llamaSwapHosts;
+      localModels = lib.filter (m: m.provider != "openrouter") self.llms;
+      modelsOn = h: map (m: m.name) (lib.filter (m: m.host == h) localModels);
+    in
+    {
+      imports = [ self.modules.nixos.llama-swap ];
+
+      assertions = map (m: {
+        assertion = llamaSwapHosts ? ${m.host};
+        message = "LLM ${m.name}: host \"${m.host}\" is not a NixOS host running llama-swap (${lib.concatStringsSep ", " (lib.attrNames llamaSwapHosts)}).";
+      }) localModels;
+
+      services.llama-swap = {
+        # Build-time `llama-swap -validate` fails on ${env.OPENROUTER_KEY}, which is
+        # only provided at runtime via the sops EnvironmentFile.
+        validateConfigFile = false;
+        settings.peers = {
+          openrouter = {
+            proxy = "https://openrouter.ai/api";
+            apiKey = "\${env.OPENROUTER_KEY}";
+            models = map (m: m.name) (lib.filter (m: m.provider == "openrouter") self.llms);
+
+            # https://openrouter.ai/docs/guides/features/zdr
+            # filters.setParams.provider = {
+            #   data_collection = "deny";
+            #   zdr = true;
+            # };
+          };
+        }
+        # Other hosts' llama-swap, over the tailnet. That host swaps its own models.
+        // lib.mapAttrs (h: c: {
+          proxy = "http://${c.fb.host.tailnetFqdn}:${toString c.services.llama-swap.port}";
+          models = modelsOn h;
+          timeouts.responseHeader = 600; # cold start of a large model on the peer
+        }) (lib.filterAttrs (h: _: modelsOn h != [ ]) remoteHosts);
+      };
+
+      systemd.services.llama-swap.serviceConfig.EnvironmentFile = [
+        config.sops.secrets."llama-swap-env".path
+      ];
+      sops.secrets."llama-swap-env" = {
+        restartUnits = [ "llama-swap.service" ];
+      };
+
+      fb.services = [
+        {
+          name = "llama";
+          port = config.services.llama-swap.port;
+          gatusHealthcheckEndpoint = "/health";
+          category = "ai";
+          icon = "mdi:swap-horizontal";
+          extraGatusConditions = [
+            "[BODY] == OK"
+          ];
+        }
       ];
     };
 }

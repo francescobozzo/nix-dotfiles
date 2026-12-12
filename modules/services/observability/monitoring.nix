@@ -63,7 +63,7 @@
           endpoints = builtins.map (service: {
             name = service.name;
             group = service.category;
-            url = "${if service.auth.mode == "forwardAuth" then "http://127.0.0.1:${toString service.port}" else "https://${service.subdomain}.fbozzo.dpdns.org"}${
+            url = "${if service.auth.mode == "forwardAuth" then "http://${service.address}:${toString service.port}" else "https://${service.subdomain}.fbozzo.dpdns.org"}${
               toString (service.gatusHealthcheckEndpoint or "")
             }";
             interval = "5m";
@@ -79,7 +79,7 @@
                 type = "ntfy";
               }
             ];
-          }) config.fb.services;
+          }) config.fb.exposedServices;
         };
       };
 

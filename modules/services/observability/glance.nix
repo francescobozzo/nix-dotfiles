@@ -50,8 +50,8 @@
                       icon = service.icon;
                       group = service.category;
                     } // lib.optionalAttrs (service.auth.mode == "forwardAuth") {
-                      check-url = "http://127.0.0.1:${toString service.port}${toString service.gatusHealthcheckEndpoint}";
-                    }) config.fb.services;
+                      check-url = "http://${service.address}:${toString service.port}${toString service.gatusHealthcheckEndpoint}";
+                    }) config.fb.exposedServices;
                   }
                 ];
               }

@@ -113,11 +113,11 @@
                 service = service.name;
                 middlewares = lib.optional (service.auth.mode == "forwardAuth") "${service.name}-auth";
               };
-            }) config.fb.services
+            }) config.fb.exposedServices
           );
 
           http.middlewares =
-            lib.mkIf (lib.any (service: service.auth.mode == "forwardAuth") config.fb.services)
+            lib.mkIf (lib.any (service: service.auth.mode == "forwardAuth") config.fb.exposedServices)
               (
                 builtins.listToAttrs (
                   map (service: {
@@ -127,7 +127,7 @@
                       trustForwardHeader = true;
                       authResponseHeaders = service.auth.forwardAuthHeaders;
                     };
-                  }) (builtins.filter (service: service.auth.mode == "forwardAuth") config.fb.services)
+                  }) (builtins.filter (service: service.auth.mode == "forwardAuth") config.fb.exposedServices)
                 )
               );
 
@@ -136,10 +136,10 @@
               name = service.name;
               value = {
                 loadBalancer.servers = [
-                  { url = "http://localhost:${toString service.port}"; }
+                  { url = "http://${service.address}:${toString service.port}"; }
                 ];
               };
-            }) config.fb.services
+            }) config.fb.exposedServices
           );
         };
       };

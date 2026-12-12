@@ -2,11 +2,17 @@
   flake.modules.nixos.atlas =
     { config, lib, ... }:
     let
-      inherit (config.fb.host) ip gateway nameservers wifiInterface;
+      inherit (config.fb.host)
+        hostName
+        ip
+        gateway
+        nameservers
+        wifiInterface
+        ;
     in
     {
       networking = {
-        hostName = "atlas";
+        inherit hostName;
         useDHCP = false;
         defaultGateway = gateway;
         inherit nameservers;

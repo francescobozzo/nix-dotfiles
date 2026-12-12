@@ -10,7 +10,7 @@
       cfg = config.fb.authelia;
       secret = name: config.sops.secrets."authelia/${name}".path;
       clients = map (service: service.auth.oidcClient) (
-        builtins.filter (service: service.auth.mode == "oidc") config.fb.services
+        builtins.filter (service: service.auth.mode == "oidc") config.fb.exposedServices
       );
       autheliaSecrets = [
         "jwt"
@@ -59,7 +59,7 @@
                 map (service: {
                   domain = "${service.subdomain}.fbozzo.dpdns.org";
                   policy = "two_factor";
-                }) (builtins.filter (service: service.auth.mode == "forwardAuth") config.fb.services)
+                }) (builtins.filter (service: service.auth.mode == "forwardAuth") config.fb.exposedServices)
                 ++ [
                   {
                     domain = "*.fbozzo.dpdns.org";

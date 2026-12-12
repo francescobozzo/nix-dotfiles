@@ -4,6 +4,7 @@
     imports = [ self.modules.nixos.host ];
 
     fb.host = {
+      hostName = "atlas";
       ip = "192.168.1.90";
       nameservers = [
         "192.168.1.89" # pihole on neos

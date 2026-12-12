@@ -1,6 +1,6 @@
 { ... }:
 {
-  flake.modules.nixos.ai =
+  flake.modules.nixos.llama-swap =
     { pkgs, lib, ... }:
     {
       _module.args.fbLlamaCpp =

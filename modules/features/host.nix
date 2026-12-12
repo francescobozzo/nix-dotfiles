@@ -2,10 +2,26 @@
   # Per-host settings: each NixOS host imports this module and sets `fb.host`
   # in its own settings.nix. Only the option declarations are shared.
   flake.modules.nixos.host =
-    { lib, ... }:
+    { config, lib, ... }:
     with lib;
     {
       options.fb.host = {
+        hostName = mkOption {
+          type = types.str;
+          description = "Host name (networking.hostName); also its tailnet MagicDNS name.";
+        };
+        tailnetDomain = mkOption {
+          type = types.str;
+          default = "tail5b5682.ts.net";
+          description = "Tailscale MagicDNS suffix of the tailnet.";
+        };
+        tailnetFqdn = mkOption {
+          type = types.str;
+          readOnly = true;
+          default = "${config.fb.host.hostName}.${config.fb.host.tailnetDomain}";
+          defaultText = literalExpression ''"''${hostName}.''${tailnetDomain}"'';
+          description = "The host's tailnet DNS name.";
+        };
         ip = mkOption {
           type = types.str;
           description = "Static LAN IPv4 address of the host (/24).";

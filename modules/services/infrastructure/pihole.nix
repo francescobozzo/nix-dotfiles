@@ -65,7 +65,7 @@
               map (service: [
                 "192.168.1.89 ${service.subdomain}.fbozzo.dpdns.org"
                 "100.76.213.79 ${service.subdomain}.fbozzo.dpdns.org"
-              ]) config.fb.services
+              ]) config.fb.exposedServices
             ));
           };
           dhcp = {

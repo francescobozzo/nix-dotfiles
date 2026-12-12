@@ -17,6 +17,7 @@
     {
       name = "gufo-ds4.1-flash";
       provider = "gufo";
+      host = "atlas";
       contextWindow = 262144;
       reasoningEffort = [
         "low"
@@ -25,7 +26,9 @@
       ];
       modelPath = "/var/llms/huggingface/hub/models--unsloth--DeepSeek-V4.1-Flash-1017-GGUF/snapshots/2688c0c3c2c3b052ec4f6d10a8417b0ef7ee4eba/UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00001-of-00006.gguf";
       extraArgs =
-        "--stream-experts --sessions 1 --expert-cache-bytes 98784247808 --speculative dspark"
+        # Fully resident on atlas. On neos (124 GiB) it streamed experts from SSD:
+        #   --stream-experts --expert-cache-bytes 98784247808  (92 GiB expert cache)
+        "--sessions 1 --speculative dspark"
         + " --dspark-model /var/llms/huggingface/hub/models--Lucebox--DeepSeek-V4.1-Flash-1017-ROCMFP-GGUF/snapshots/ba58445f0818edfc69e680390bc9b4873af8a621/DeepSeek-V4.1-Flash-1017-DSpark-draft-Q2K-Q4K.gguf"
         + " --mmproj /var/llms/huggingface/hub/models--unsloth--DeepSeek-V4.1-Flash-1017-GGUF/snapshots/2688c0c3c2c3b052ec4f6d10a8417b0ef7ee4eba/mmproj-BF16.gguf";
       supportImages = true;

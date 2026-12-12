@@ -13,6 +13,14 @@
                 "openrouter"
               ];
             };
+            host = lib.mkOption {
+              type = lib.types.str;
+              default = "neos";
+              description = ''
+                fb.host.hostName of the llama-swap host that runs the model (ignored for
+                openrouter). neos lists it as a peer model when it runs elsewhere.
+              '';
+            };
             huggingFace = lib.mkOption {
               type = lib.types.nullOr lib.types.str;
               default = null;
