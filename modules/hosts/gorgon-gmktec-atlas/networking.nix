@@ -8,7 +8,15 @@
         gateway
         nameservers
         wifiInterface
+        ethernetInterfaces
         ;
+      bond = "bond0";
+      # Membership of a profile in the bond: ports carry no IP configuration of their own.
+      bondPort = {
+        controller = bond;
+        port-type = "bond";
+        autoconnect = true;
+      };
     in
     {
       networking = {
@@ -17,52 +25,77 @@
         defaultGateway = gateway;
         inherit nameservers;
 
-        interfaces.${wifiInterface} = {
-          ipv4.addresses = [
-            {
-              address = ip;
-              prefixLength = 24;
-            }
-          ];
-        };
-
         networkmanager = {
           enable = true;
           wifi.powersave = false; # solve occasional pihole high dns resolution latency (> 5 seconds)
+          # No automatic "Wired connection N" DHCP profiles: the wired ports belong to the bond.
+          settings.main.no-auto-default = "*";
           ensureProfiles = {
             environmentFiles = [
               config.sops.secrets.wifi.path
             ];
-            profiles."HomeNetwork" = {
-              connection = {
-                id = "HomeNetwork";
-                type = "wifi";
-                autoconnect = true;
+            profiles = {
+              # Active-backup bond holding the static IP: the first wired port is the primary,
+              # the bond moves to another port with link (wired or Wi-Fi) when it goes down,
+              # and back to the primary when it returns.
+              ${bond} = {
+                connection = {
+                  id = bond;
+                  type = "bond";
+                  interface-name = bond;
+                  autoconnect = true;
+                  autoconnect-ports = 1;
+                };
+                bond = {
+                  mode = "active-backup";
+                  primary = lib.head ethernetInterfaces;
+                  miimon = 100;
+                  # A Wi-Fi station only sends frames from its own MAC: the bond takes the MAC
+                  # of whichever port is active instead of imposing one on all of them.
+                  fail_over_mac = "active";
+                };
+                ipv4 = {
+                  address1 = "${ip}/24";
+                  dns = lib.concatStringsSep ";" nameservers;
+                  inherit gateway;
+                  method = "manual";
+                };
               };
 
-              wifi = {
-                mode = "infrastructure";
-                ssid = "$WIFI_SSID";
-              };
+              "HomeNetwork" = {
+                connection = bondPort // {
+                  id = "HomeNetwork";
+                  type = "wifi";
+                  interface-name = wifiInterface;
+                };
 
-              ipv4 = {
-                address1 = "${ip}/24";
-                dns = lib.concatStringsSep ";" nameservers;
-                inherit gateway;
-                method = "manual";
-              };
+                wifi = {
+                  mode = "infrastructure";
+                  ssid = "$WIFI_SSID";
+                };
 
-              wifi-security = {
-                key-mgmt = "wpa-psk"; # WPA2
-                psk = "$WIFI_PSW";
+                wifi-security = {
+                  key-mgmt = "wpa-psk"; # WPA2
+                  psk = "$WIFI_PSW";
+                };
               };
-            };
+            }
+            // lib.listToAttrs (
+              map (iface: {
+                name = "${bond}-${iface}";
+                value.connection = bondPort // {
+                  id = "${bond}-${iface}";
+                  type = "ethernet";
+                  interface-name = iface;
+                };
+              }) ethernetInterfaces
+            );
           };
         };
       };
 
-      # atlas is Wi-Fi only: restarting NetworkManager during switch-to-configuration
-      # drops the deploy SSH session and triggers a rollback. Pick up NM changes on reboot.
+      # Restarting NetworkManager during switch-to-configuration drops the deploy SSH session
+      # and triggers a rollback. Pick up NM changes on reboot.
       systemd.services.NetworkManager.restartIfChanged = false;
 
       services.tailscale.enable = true;

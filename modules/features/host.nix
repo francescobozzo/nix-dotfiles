@@ -39,6 +39,15 @@
           type = types.str;
           description = "Wi-Fi interface name, as shown by `ip link`.";
         };
+        ethernetInterfaces = mkOption {
+          type = types.listOf types.str;
+          default = [ ];
+          description = ''
+            Wired interface names, as shown by `ip link`, in order of preference.
+            When non-empty, the host bonds them with Wi-Fi in active-backup mode:
+            the first one is the primary link and Wi-Fi is the fallback.
+          '';
+        };
         gpuMemoryGiB = mkOption {
           type = types.ints.positive;
           description = ''
