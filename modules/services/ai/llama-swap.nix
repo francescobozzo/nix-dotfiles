@@ -56,7 +56,6 @@
                 name = m.name;
                 value = {
                   cmd = "${llama-server} --port \${PORT} -hf ${m.huggingFace} -c ${toString m.contextWindow} ${m.extraArgs}";
-                  aliases = [ m.name ];
                 };
               }) llamaModels
             )
@@ -65,7 +64,6 @@
                 name = m.name;
                 value = {
                   cmd = mkGufoCmd m;
-                  aliases = [ m.name ];
                   checkEndpoint = "/v1/models";
                   timeouts = {
                     responseHeader = 600;
