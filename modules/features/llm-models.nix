@@ -24,12 +24,12 @@
         "high"
         "max"
       ];
-      modelPath = "/var/llms/huggingface/hub/models--unsloth--DeepSeek-V4.1-Flash-1017-GGUF/snapshots/2688c0c3c2c3b052ec4f6d10a8417b0ef7ee4eba/UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00001-of-00006.gguf";
+      modelPath = "/var/llms/huggingface/hub/models--unsloth--DeepSeek-V4.1-Flash-1214-GGUF/snapshots/d84dcdef7b153330554f89c54070152486b12b8f/UD-Q2_K_XL/DeepSeek-V4.1-Flash-1214-UD-Q2_K_XL-00001-of-00007.gguf";
       extraArgs =
-        # Fully resident on atlas. On neos (124 GiB) it streamed experts from SSD:
-        #   --stream-experts --expert-cache-bytes 98784247808  (92 GiB expert cache)
-        "--sessions 1 --speculative dspark"
-        + " --dspark-model /var/llms/huggingface/hub/models--Lucebox--DeepSeek-V4.1-Flash-1017-ROCMFP-GGUF/snapshots/ba58445f0818edfc69e680390bc9b4873af8a621/DeepSeek-V4.1-Flash-1017-DSpark-draft-Q2K-Q4K.gguf"
+        # UD-Q2_K_XL is 312 GiB: it does not fit atlas's 192 GiB, so experts stream from SSD.
+        # Vision uses 1017's mmproj (the 1214 one is not downloaded).
+        "--sessions 1 --stream-experts --speculative dspark"
+        + " --dspark-model /var/llms/huggingface/hub/models--Lucebox--DeepSeek-V4.1-Flash-1214-ROCMFP-GGUF/snapshots/645a552df5ae1bb0dbadf395d241e3f575c99e07/DeepSeek-V4.1-Flash-1214-DSpark-draft-Q2K-Q4K.gguf"
         + " --mmproj /var/llms/huggingface/hub/models--unsloth--DeepSeek-V4.1-Flash-1017-GGUF/snapshots/2688c0c3c2c3b052ec4f6d10a8417b0ef7ee4eba/mmproj-BF16.gguf";
       supportImages = true;
     }
