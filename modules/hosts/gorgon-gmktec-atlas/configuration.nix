@@ -8,6 +8,7 @@
       inputs.nixos-hardware.nixosModules.common-gpu-amd
       inputs.nixos-hardware.nixosModules.common-pc-ssd
       self.modules.nixos.atlas
+      self.modules.nixos.shared-builds
       self.modules.nixos.home-manager
     ];
   };

@@ -4,6 +4,7 @@
     modules = [
       inputs.nixos-hardware.nixosModules.framework-desktop-amd-ai-max-300-series
       self.modules.nixos.fd
+      self.modules.nixos.shared-builds
       self.modules.nixos.home-manager
     ];
   };
