@@ -33,7 +33,8 @@
                   type = "luks";
                   name = "cryptroot";
                   # Only read while formatting: nixos-anywhere copies the passphrase here
-                  # via --disk-encryption-keys. Unlock at boot is still interactive.
+                  # via --disk-encryption-keys. Boot unlocks through a TPM2 token sealed to
+                  # PCR 0, enrolled by hand (README, "LUKS + TPM2"): re-enroll after a BIOS update.
                   passwordFile = "/tmp/secret.key";
                   settings = {
                     allowDiscards = true;

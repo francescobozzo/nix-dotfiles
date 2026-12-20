@@ -61,8 +61,20 @@ deploy .#neos
 
 ### LUKS + TPM2
 
+Enrollment is manual on every NixOS host (neos, atlas): the configuration only
+declares the LUKS partition, and the systemd initrd tries the TPM2 token by
+itself once it exists.
+
 ```sh
 sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=0 /dev/nvme0n1p2
+```
+
+The key is sealed to PCR 0, the firmware measurement, so a BIOS update makes
+the next boot ask for the passphrase ("TPM policy does not match current
+system state"). Once booted into the new BIOS, re-seal it:
+
+```sh
+sudo systemd-cryptenroll --wipe-slot=tpm2 --tpm2-device=auto --tpm2-pcrs=0 /dev/nvme0n1p2
 ```
 
 ## MacOS
