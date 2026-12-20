@@ -5,7 +5,19 @@
       inputs.nixos-hardware.nixosModules.framework-desktop-amd-ai-max-300-series
       self.modules.nixos.fd
       self.modules.nixos.shared-builds
+      self.modules.nixos.usb4-rdma
       self.modules.nixos.home-manager
+      {
+        # RDMA over the USB4 cables to atlas (modules/features/usb4-rdma.nix).
+        hardware.gufo-usb4-rdma.address = "192.168.240.1/24";
+        # Framework board: in gufo's verifiedBoards as "FRANMFCP06|03.05", the BIOS neos runs
+        # (flashed 2026-12-20). Another BIOS version turns H2H off until it is added there.
+        hardware.gufo-usb4-rdma.h2h.enable = true;
+        # tbv_perf tracepoints; idle cost is one static branch per exchange.
+        hardware.gufo-usb4-rdma.profiling = true;
+        # usb4_* metrics for node_exporter: neos runs prometheus (atlas has no node_exporter).
+        hardware.gufo-usb4-rdma.metrics.enable = true;
+      }
     ];
   };
 
