@@ -42,6 +42,18 @@
       # performance tuning
       services.tuned = {
         enable = true;
+        # tuned-ppd (KDE power profiles) re-applies its saved base profile when it starts,
+        # which put neos back in "balanced" after every boot. Map PPD "performance" to
+        # accelerator-performance and make it the default, as on atlas.
+        ppdSettings = {
+          main.default = "performance";
+          # Setting profiles replaces the whole default mapping: keep the other two.
+          profiles = {
+            balanced = "balanced";
+            performance = "accelerator-performance";
+            power-saver = "powersave";
+          };
+        };
         profiles = {
           strix-halo = {
             main = {
@@ -52,7 +64,7 @@
       };
       systemd.services.tuned-set-profile = {
         description = "Set TuneD profile";
-        after = [ "tuned.service" ];
+        after = [ "tuned.service" "tuned-ppd.service" ]; # run after tuned-ppd, not before
         wantedBy = [ "multi-user.target" ];
         serviceConfig = {
           Type = "oneshot";
