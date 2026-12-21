@@ -11,6 +11,7 @@
         "192.168.1.90" # pihole on atlas, if neos's is down
       ];
       wifiInterface = "wlp192s0";
+      ethernetInterfaces = [ "enp191s0" ];
       gpuMemoryGiB = 124; # 128 GiB RAM, 4 GiB reserved for the OS
     };
   };
