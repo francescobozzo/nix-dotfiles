@@ -98,8 +98,24 @@
       ];
       modelPath = "/var/llms/huggingface/hub/models--unsloth--Qwen3.8-Flash-Next-GGUF/snapshots/d96201194f103c906994f283f504209dc8d2a10c/UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf";
       extraArgs =
-        "--speculative mtp --mtp-model /var/llms/huggingface/hub/models--unsloth--Qwen3.8-Flash-Next-GGUF/snapshots//d96201194f103c906994f283f504209dc8d2a10c/MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf"
+        "--speculative dflash2 --dflash-model /var/llms/huggingface/hub/models--incoai--Qwen3.8-Flash-Next-DFlash2-GGUF/snapshots/4f5a39be8f0a9e9a573ac9824251830a8f4096d9/Qwen3.8-Flash-Next-DFlash2-Q4_K_M.gguf"
         + " --mmproj /var/llms/huggingface/hub/models--unsloth--Qwen3.8-Flash-Next-GGUF/snapshots/d96201194f103c906994f283f504209dc8d2a10c/mmproj-BF16.gguf"
+        + " --sessions 2 -v";
+      supportImages = true;
+    }
+    {
+      name = "gufo-nemochonk-nano-95b-a7b";
+      provider = "gufo";
+      contextWindow = 1048576; # nemochonk.context_length of the GGUF
+      reasoningEffort = [
+        "high"
+        "max"
+        "low"
+      ];
+      modelPath = "/var/llms/huggingface/hub/models--unsloth--NemoChonk-Nano-95B-A7B-Preview-GGUF/snapshots/25d0e9572ce7fec24a70273d1b1e745f5f052290/UD-Q4_K_XL/NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf";
+      extraArgs =
+        "--speculative mtp --mtp-model /var/llms/huggingface/hub/models--unsloth--NemoChonk-Nano-95B-A7B-Preview-GGUF/snapshots/25d0e9572ce7fec24a70273d1b1e745f5f052290/mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf"
+        + " --mmproj /var/llms/huggingface/hub/models--unsloth--NemoChonk-Nano-95B-A7B-Preview-GGUF/snapshots/25d0e9572ce7fec24a70273d1b1e745f5f052290/mmproj-BF16.gguf"
         + " --sessions 2 -v";
       supportImages = true;
     }
