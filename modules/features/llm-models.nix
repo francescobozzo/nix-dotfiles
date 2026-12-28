@@ -14,7 +14,7 @@
     }
 
     {
-      name = "gufo-ds4.1-flash";
+      name = "gufo-ds4.1-flash-q2";
       provider = "gufo";
       host = "atlas";
       contextWindow = 262144;
@@ -121,6 +121,22 @@
       supportImages = true;
     }
     {
+      name = "gufo-qwen3.8-flash-next-mtp";
+      provider = "gufo";
+      contextWindow = 262144;
+      reasoningEffort = [
+        "xhigh"
+        "medium"
+        "low"
+      ];
+      modelPath = "/var/llms/huggingface/hub/models--unsloth--Qwen3.8-Flash-Next-GGUF/snapshots/d96201194f103c906994f283f504209dc8d2a10c/UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf";
+      extraArgs =
+        "--speculative mtp --mtp-model /var/llms/huggingface/hub/models--unsloth--Qwen3.8-Flash-Next-GGUF/snapshots/d96201194f103c906994f283f504209dc8d2a10c/MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf"
+        + " --mmproj /var/llms/huggingface/hub/models--unsloth--Qwen3.8-Flash-Next-GGUF/snapshots/d96201194f103c906994f283f504209dc8d2a10c/mmproj-BF16.gguf"
+        + " --sessions 2 -v";
+      supportImages = true;
+    }
+    {
       name = "gufo-nemochonk-nano-95b-a7b";
       provider = "gufo";
       contextWindow = 1048576; # nemochonk.context_length of the GGUF
@@ -170,6 +186,22 @@
       supportImages = true;
     }
     {
+      name = "gufo-qwen4:35b-a3b-Q4-mtp";
+      provider = "gufo";
+      contextWindow = 262144;
+      reasoningEffort = [
+        "high"
+        "xhigh"
+        "low"
+      ];
+      modelPath = "/var/llms/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/400b9113d44de8dfb8541a690aebbeaf8f597d3b/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf";
+      extraArgs =
+        "--speculative mtp --mtp-model /var/llms/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/400b9113d44de8dfb8541a690aebbeaf8f597d3b/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf"
+        + " --mmproj /var/llms/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/400b9113d44de8dfb8541a690aebbeaf8f597d3b/mmproj-BF16.gguf"
+        + " --sessions 2 -v";
+      supportImages = true;
+    }
+    {
       name = "gufo-qwen4:35b-a3b-Q8-dflash2";
       provider = "gufo";
       contextWindow = 262144;
@@ -181,6 +213,22 @@
       modelPath = "/var/llms/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/400b9113d44de8dfb8541a690aebbeaf8f597d3b/UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf";
       extraArgs =
         "--speculative dflash2 --dflash-model /var/llms/huggingface/qwen4-dflash2/gufo-org/Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf"
+        + " --mmproj /var/llms/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/400b9113d44de8dfb8541a690aebbeaf8f597d3b/mmproj-BF16.gguf"
+        + " --sessions 2 -v";
+      supportImages = true;
+    }
+    {
+      name = "gufo-qwen4:35b-a3b-Q8-mtp";
+      provider = "gufo";
+      contextWindow = 262144;
+      reasoningEffort = [
+        "high"
+        "xhigh"
+        "low"
+      ];
+      modelPath = "/var/llms/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/400b9113d44de8dfb8541a690aebbeaf8f597d3b/UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf";
+      extraArgs =
+        "--speculative mtp --mtp-model /var/llms/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/400b9113d44de8dfb8541a690aebbeaf8f597d3b/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf"
         + " --mmproj /var/llms/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/400b9113d44de8dfb8541a690aebbeaf8f597d3b/mmproj-BF16.gguf"
         + " --sessions 2 -v";
       supportImages = true;
