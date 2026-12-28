@@ -21,6 +21,15 @@
                 openrouter). neos lists it as a peer model when it runs elsewhere.
               '';
             };
+            tpRank0Host = lib.mkOption {
+              type = lib.types.nullOr lib.types.str;
+              default = null;
+              description = ''
+                For a gufo model split across two hosts (TP=2): fb.host.hostName of the
+                llama-swap host that runs rank 0. `host` then runs rank 1 and proxies the
+                requests to rank 0 through that host's llama-swap.
+              '';
+            };
             huggingFace = lib.mkOption {
               type = lib.types.nullOr lib.types.str;
               default = null;

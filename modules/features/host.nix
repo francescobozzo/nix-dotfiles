@@ -26,6 +26,10 @@
           type = types.str;
           description = "Static LAN IPv4 address of the host (/24).";
         };
+        tailscaleIp = mkOption {
+          type = types.str;
+          description = "Tailscale IPv4 address of the host (`tailscale ip -4`).";
+        };
         gateway = mkOption {
           type = types.str;
           default = "192.168.1.254";

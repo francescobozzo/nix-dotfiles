@@ -16,7 +16,35 @@
       llmPath = "/var/llms";
       localModels = lib.filter (m: m.host == config.fb.host.hostName) self.llms;
       llamaModels = lib.filter (m: m.provider == "llama-server") localModels;
-      gufoModels = lib.filter (m: m.provider == "gufo") localModels;
+      gufoModels = lib.filter (m: m.provider == "gufo" && m.tpRank0Host == null) localModels;
+
+      # Models split across two hosts (gufo TP=2). Clients reach them on rank 1's host:
+      #   llama-swap (m.host) -> llama-swap (m.tpRank0Host) /upstream/<name>-rank0 -> rank 0
+      # Rank 1's health check is that same URL, so loading rank 1 also loads rank 0. Going
+      # through the other llama-swap makes it evict its own models first, and not evict rank 0
+      # during a request. When one rank stops, the other exits and frees its memory.
+      rank1Models = lib.filter (m: m.tpRank0Host != null) localModels;
+      rank0Models = lib.filter (m: m.tpRank0Host == config.fb.host.hostName) self.llms;
+      rank0Name = m: "${m.name}-rank0";
+      rank0Config =
+        m:
+        lib.findFirst (c: c.fb.host.hostName == m.tpRank0Host)
+          (throw "LLM ${m.name}: tpRank0Host \"${m.tpRank0Host}\" is not a NixOS host")
+          (map (c: c.config) (lib.attrValues self.nixosConfigurations));
+      hasTpModels = rank0Models != [ ] || rank1Models != [ ];
+      tpArgs =
+        m: rank:
+        " --tp-world-size 2 --tp-rank ${toString rank}"
+        + " ${if rank == 0 then "--tp-bind" else "--tp-peer"} ${(rank0Config m).fb.host.tailscaleIp}:29630" # opened in usb4-rdma.nix
+        + " --tp-token-file ${config.sops.secrets.gufo-tp-token.path}";
+      tpSettings = {
+        # libibverbs with the usb4_rdma provider; gufo's own has no such provider.
+        env = [
+          "LD_LIBRARY_PATH=${lib.getLib config.hardware.thunderbolt-ibverbs.userspaceTools.package}/lib"
+        ];
+        checkEndpoint = "/v1/models";
+        unloadTimeout = 60; # time for the ranks to say goodbye
+      };
       gufo = inputs.gufo.packages.${pkgs.stdenv.hostPlatform.system}.default.override {
         extensions = [
           inputs.lfm3-gufo-extension
@@ -70,8 +98,39 @@
                   };
                 };
               }) gufoModels
+            )
+            // lib.listToAttrs (
+              map (m: {
+                name = rank0Name m;
+                value = tpSettings // {
+                  cmd = mkGufoCmd m + tpArgs m 0;
+                  unlisted = true;
+                  timeouts.responseHeader = 600;
+                };
+              }) rank0Models
+            )
+            // lib.listToAttrs (
+              map (m: {
+                name = m.name;
+                value = tpSettings // {
+                  cmd = mkGufoCmd m + tpArgs m 1;
+                  proxy =
+                    let
+                      c = rank0Config m;
+                    in
+                    "http://${c.fb.host.tailnetFqdn}:${toString c.services.llama-swap.port}/upstream/${rank0Name m}";
+                  # The health check waits for rank 0's load (hashing on the first start included).
+                  timeouts.responseHeader = 3600;
+                };
+              }) rank1Models
             );
         };
+      };
+
+      # Shared secret of the pair; gufo wants it private to the user that runs it.
+      sops.secrets.gufo-tp-token = lib.mkIf hasTpModels {
+        owner = config.users.users.llama-swap.name;
+        mode = "0400";
       };
 
       users.groups.${llmGroup} = { };

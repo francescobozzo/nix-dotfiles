@@ -2,15 +2,14 @@
 {
   flake.llms = [
     {
-      name = "deepseek/deepseek-v4.1-flash-1017";
+      name = "deepseek/deepseek-v4.1-flash-1214";
       provider = "openrouter";
       contextWindow = 1048576;
-      supportImages = true;
-    }
-    {
-      name = "z-ai/glm-5.3-flash";
-      provider = "openrouter";
-      contextWindow = 1310720;
+      reasoningEffort = [
+        "low"
+        "high"
+        "max"
+      ];
       supportImages = true;
     }
 
@@ -32,6 +31,24 @@
         + " --dspark-model /var/llms/huggingface/hub/models--Lucebox--DeepSeek-V4.1-Flash-1214-ROCMFP-GGUF/snapshots/645a552df5ae1bb0dbadf395d241e3f575c99e07/DeepSeek-V4.1-Flash-1214-DSpark-draft-Q2K-Q4K.gguf"
         + " --mmproj /var/llms/huggingface/hub/models--unsloth--DeepSeek-V4.1-Flash-1017-GGUF/snapshots/2688c0c3c2c3b052ec4f6d10a8417b0ef7ee4eba/mmproj-BF16.gguf";
       supportImages = true;
+    }
+    {
+      # Split across neos (rank 1) and atlas (rank 0), streaming experts from both SSDs.
+      name = "gufo-ds4.1-flash-q4";
+      provider = "gufo";
+      host = "neos";
+      tpRank0Host = "atlas";
+      contextWindow = 262144;
+      reasoningEffort = [
+        "low"
+        "high"
+        "max"
+      ];
+      # Both hosts need these files at these paths.
+      modelPath = "/var/llms/huggingface/hub/models--unsloth--DeepSeek-V4.1-Flash-1214-GGUF/snapshots/d84dcdef7b153330554f89c54070152486b12b8f/UD-Q4_K_XL/DeepSeek-V4.1-Flash-1214-UD-Q4_K_XL-00001-of-00009.gguf";
+      extraArgs =
+        "--sessions 1 --speculative dspark"
+        + " --dspark-model /var/llms/huggingface/hub/models--Lucebox--DeepSeek-V4.1-Flash-1214-ROCMFP-GGUF/snapshots/8b218357ba980f6f20a235683ab4084b402a58a3/DeepSeek-V4.1-Flash-1214-DSpark-draft-Q2K-Q4K.gguf";
     }
     {
       name = "gufo-lfm3-1.7b";

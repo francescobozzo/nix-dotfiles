@@ -6,6 +6,7 @@
     fb.host = {
       hostName = "neos";
       ip = "192.168.1.89";
+      tailscaleIp = "100.76.213.79";
       nameservers = [
         "192.168.1.89" # pihole runs here
         "192.168.1.90" # pihole on atlas, if neos's is down
