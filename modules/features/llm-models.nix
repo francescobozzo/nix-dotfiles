@@ -178,10 +178,10 @@
         "xhigh"
         "low"
       ];
-      modelPath = "/var/llms/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/400b9113d44de8dfb8541a690aebbeaf8f597d3b/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf";
+      modelPath = "/var/llms/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/b068eeccbecff93347583944ec4d42bca763b8ce/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf";
       extraArgs =
         "--speculative dflash2 --dflash-model /var/llms/huggingface/qwen4-dflash2/gufo-org/Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf"
-        + " --mmproj /var/llms/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/400b9113d44de8dfb8541a690aebbeaf8f597d3b/mmproj-BF16.gguf"
+        + " --mmproj /var/llms/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/b068eeccbecff93347583944ec4d42bca763b8ce/mmproj-BF16.gguf"
         + " --sessions 2 -v";
       supportImages = true;
     }
@@ -194,10 +194,10 @@
         "xhigh"
         "low"
       ];
-      modelPath = "/var/llms/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/400b9113d44de8dfb8541a690aebbeaf8f597d3b/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf";
+      modelPath = "/var/llms/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/b068eeccbecff93347583944ec4d42bca763b8ce/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf";
       extraArgs =
-        "--speculative mtp --mtp-model /var/llms/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/400b9113d44de8dfb8541a690aebbeaf8f597d3b/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf"
-        + " --mmproj /var/llms/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/400b9113d44de8dfb8541a690aebbeaf8f597d3b/mmproj-BF16.gguf"
+        "--speculative mtp --mtp-model /var/llms/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/b068eeccbecff93347583944ec4d42bca763b8ce/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf"
+        + " --mmproj /var/llms/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/b068eeccbecff93347583944ec4d42bca763b8ce/mmproj-BF16.gguf"
         + " --sessions 2 -v";
       supportImages = true;
     }
@@ -210,10 +210,10 @@
         "xhigh"
         "low"
       ];
-      modelPath = "/var/llms/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/400b9113d44de8dfb8541a690aebbeaf8f597d3b/UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf";
+      modelPath = "/var/llms/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/b068eeccbecff93347583944ec4d42bca763b8ce/UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf";
       extraArgs =
         "--speculative dflash2 --dflash-model /var/llms/huggingface/qwen4-dflash2/gufo-org/Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf"
-        + " --mmproj /var/llms/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/400b9113d44de8dfb8541a690aebbeaf8f597d3b/mmproj-BF16.gguf"
+        + " --mmproj /var/llms/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/b068eeccbecff93347583944ec4d42bca763b8ce/mmproj-BF16.gguf"
         + " --sessions 2 -v";
       supportImages = true;
     }
@@ -226,10 +226,10 @@
         "xhigh"
         "low"
       ];
-      modelPath = "/var/llms/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/400b9113d44de8dfb8541a690aebbeaf8f597d3b/UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf";
+      modelPath = "/var/llms/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/b068eeccbecff93347583944ec4d42bca763b8ce/UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf";
       extraArgs =
-        "--speculative mtp --mtp-model /var/llms/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/400b9113d44de8dfb8541a690aebbeaf8f597d3b/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf"
-        + " --mmproj /var/llms/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/400b9113d44de8dfb8541a690aebbeaf8f597d3b/mmproj-BF16.gguf"
+        "--speculative mtp --mtp-model /var/llms/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/b068eeccbecff93347583944ec4d42bca763b8ce/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf"
+        + " --mmproj /var/llms/huggingface/hub/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/b068eeccbecff93347583944ec4d42bca763b8ce/mmproj-BF16.gguf"
         + " --sessions 2 -v";
       supportImages = true;
     }
