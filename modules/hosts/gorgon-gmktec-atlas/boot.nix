@@ -19,12 +19,12 @@
         };
         kernelParams = [
           "nohibernate"
-          # Cap iGPU unified/pinned memory to fb.host.gpuMemoryGiB (see settings.nix)
-          "amdgpu.gttsize=${toString (config.fb.host.gpuMemoryGiB * 1024)}" # MiB
+          # Cap iGPU unified/pinned memory to fb.host.gpuMemoryGiB (see settings.nix).
+          # amdgpu also takes this as its GTT size; amdgpu.gttsize is deprecated.
           "ttm.pages_limit=${toString (config.fb.host.gpuMemoryGiB * 262144)}" # 4 KiB pages
-          # "amd_iommu=off" # Disables IOMMU for lower latency
-          "amd_iommu=on" # Required for XDNA / NPU SVA binding, required for NPU
-          "iommu=pt" # Passthrough mode for better performance, required for NPU
+          # Passthrough mode, required for NPU SVA/PASID. The AMD IOMMU is on by default
+          # ("amd_iommu=on" is not a valid option); never set amd_iommu=off, it breaks the NPU.
+          "iommu=pt"
         ];
       };
     };

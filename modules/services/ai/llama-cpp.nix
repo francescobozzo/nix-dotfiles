@@ -24,6 +24,9 @@
             };
             npmRoot = "tools/ui";
             npmDepsHash = "sha256-0OJIueUN5oD/V2NtVcXTiRW59u2tJIG3OxW8aJ8JDBY=";
+            # npm 12 refuses tarball URLs by default; this version's UI gets llama-brand from
+            # GitHub. "root" allows only URLs in the project's own package.json.
+            npmFlags = [ "--allow-remote=root" ];
 
             # The nixpkgs recipe pins these independently of version and src.
             cmakeFlags =

@@ -56,7 +56,7 @@
           type = types.ints.positive;
           description = ''
             Unified memory the iGPU may pin, in GiB (RAM minus what is reserved for the OS).
-            Sets amdgpu.gttsize (MiB) and ttm.pages_limit (4 KiB pages).
+            Sets ttm.pages_limit (4 KiB pages), which amdgpu also takes as its GTT size.
           '';
         };
       };
